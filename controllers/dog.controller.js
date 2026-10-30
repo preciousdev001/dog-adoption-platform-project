@@ -95,3 +95,40 @@ exports.deleteDog = async (req, res) => {
     res.status(500).json({ success: false, error: error.message });
   }
 };
+
+//patch bc we are updating an existing database info
+exports.adoptDog = async (req, res) => {
+  try {
+    const dogId = req.params.id;
+    const userId = req.user.userId; //from auth middleware
+
+    //find dog by ID
+    const dog = await Dog.findById(dogId);
+    if (!dog) {
+      return res.status(404).json({ error: "Dog not found." });
+    }
+    // check if dog is adopted
+    if (dog.status === "adopted") {
+      return res.status(400).json({ error: "Dog has already been adopted." });
+    }
+    // check that user isnt the owner
+    if (dog.owner.toString() === userId) {
+      return res.status(403).json({
+        error: "You cannot adopt your own dog you put up for listing.",
+      });
+    }
+
+    //state transition
+    dog.status = "adopted";
+    dog.adopter = userId;
+
+    //save updated dog doc to db
+    await dog.save();
+
+    res
+      .status(200)
+      .json({ message: "You have successfully adopted the dog!", dog });
+  } catch (error) {
+    res.status(500).json({ error: "Server error while processing adoption." });
+  }
+};

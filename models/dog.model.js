@@ -11,6 +11,10 @@ const dogSchema = new mongoose.Schema(
       type: String,
       required: [true, "Description is required"],
     },
+    age: {
+      type: Number,
+      required: [true, "Age is required"],
+    },
     owner: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

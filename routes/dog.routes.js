@@ -12,4 +12,7 @@ router.get("/", dogController.getAllDogs);
 // DELETE route
 router.delete("/:id", dogController.deleteDog);
 
+//PATCH route
+router.patch("/:id/adopt", auth, dogController.adoptDog);
+
 module.exports = router;
