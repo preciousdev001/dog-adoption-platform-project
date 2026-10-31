@@ -3,6 +3,7 @@ const cors = require("cors");
 const connectDB = require("./db");
 const dogRoutes = require("./routes/dog.routes");
 const authRoutes = require("./routes/auth.routes");
+const errorHandler = require("./middlewares/errorHandler");
 
 const app = express();
 
@@ -14,6 +15,15 @@ app.use(express.json());
 app.use("/api/dogs", dogRoutes);
 app.use("/api/auth", authRoutes);
 
+// routes
+
+app.get("/", (req, res) => {
+  res.send("Dog Adoption Platform API is running ...");
+});
+
+// global error handler
+app.use(errorHandler);
+
 // database
 connectDB();
 
@@ -21,14 +31,6 @@ const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
   console.log(`Server is running on ${PORT}`);
-});
-
-// middleware
-
-// routes
-
-app.get("/", (req, res) => {
-  res.send("Dog Adoption Platform API is running ...");
 });
 
 module.exports = app;
