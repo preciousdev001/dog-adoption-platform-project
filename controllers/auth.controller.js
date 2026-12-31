@@ -40,7 +40,7 @@ const login = async (req, res) => {
 
     const token = jwt.sign(
       { userId: user.id, username: user.username },
-      process.send.JWT_SECRET,
+      process.env.JWT_SECRET,
       { expiresIn: "24h" },
     );
     res.json({ message: "Logged in successfully", token });

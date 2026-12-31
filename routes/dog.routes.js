@@ -10,7 +10,7 @@ router.post("/", auth, dogController.createDog);
 router.get("/", dogController.getAllDogs);
 
 // DELETE route
-router.delete("/:id", dogController.deleteDog);
+router.delete("/:id", auth, dogController.deleteDog);
 
 //PATCH route
 router.patch("/:id/adopt", auth, dogController.adoptDog);

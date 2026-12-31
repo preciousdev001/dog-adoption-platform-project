@@ -20,17 +20,10 @@ const userSchema = new mongoose.Schema(
 );
 
 // pre-save hook to hash pass
-userSchema.pre("save", async function (next) {
+userSchema.pre("save", async function () {
   // hash pass if mod or new
-  if (!this.isModified("password")) return next();
-
-  try {
-    const salt = await bcrypt.genSalt(10);
-    this.password = await bcrypt.hash(this.password, salt);
-    next();
-  } catch (error) {
-    next(error);
-  }
+  if (!this.isModified("password")) return;
+  this.password = await bcrypt.hash(this.password, 10);
 });
 
 const User = mongoose.model("User", userSchema);

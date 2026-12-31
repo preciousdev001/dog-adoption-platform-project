@@ -6,16 +6,21 @@ const User = require("../models/user.model");
 
 exports.createDog = async (req, res) => {
   try {
-    const { name, description } = req.body;
+    const { name, description, age } = req.body;
 
     //    quick valid.
-    if (!name || !description) {
+    if (!name || !description || age === undefined) {
       return res
         .status(400)
-        .json({ error: "Please provide both anem and description" });
+        .json({ error: "Please provide both name, description, and age" });
     }
 
-    const dog = await Dog.create({ name, description });
+    const dog = await Dog.create({
+      name,
+      description,
+      age,
+      owner: req.user.userId,
+    });
 
     res.status(201).json({
       success: true,
@@ -71,6 +76,16 @@ exports.deleteDog = async (req, res) => {
     const dogId = req.params.id;
 
     //find and delete dog by ID
+    const dog = await Dog.findById(dogId);
+
+    // only the owner can delete
+    if (dog && dog.owner.toString() !== req.user.userId) {
+      return res.status(403).json({
+        success: false,
+        error: "You can only remove your own dog",
+      });
+    }
+
     const deletedDog = await Dog.findByIdAndDelete(dogId);
 
     //edge case: if dog doesn't exist
